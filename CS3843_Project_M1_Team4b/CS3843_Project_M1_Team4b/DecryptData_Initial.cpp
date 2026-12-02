@@ -96,9 +96,7 @@ void decryptData_02(char* data, int sized)
 			movzx edx, byte ptr[edi + ebx] // get the current byte of data (data[x] into edx)
 			push ecx // save ecx (data length) on the stack (I need ecx)
 			xor ecx, ecx // clear ecx
-			mov edx, sized // get the length of the data
-			dec edx // decrement edi to get the last index of the data (sized - 1)
-			cmp ebx, edx // check if this is the first byte of data
+			cmp ebx, 0 // check if this is the first byte of data
 			je first_byte // if this is the first byte, jump to first_byte
 			movzx eax, byte ptr[edi + ebx - 1] // get the previous byte of data (data[x+1] into eax)
 			and eax, 0x03 // mask eax with 0000 0011 clears first 6 bits of both nibbles
@@ -108,6 +106,7 @@ void decryptData_02(char* data, int sized)
 			mov byte ptr[edi + ebx], dl // store the encrypted byte back to data 
 			pop ecx // restore ecx (data length) from the stack
 			pop eax
+
 
 			// #B
 			xor edx, edx // clear edx
