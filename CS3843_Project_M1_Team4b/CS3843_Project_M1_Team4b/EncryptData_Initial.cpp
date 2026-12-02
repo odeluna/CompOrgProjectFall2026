@@ -164,16 +164,20 @@ void encryptData_02(char* data, int datalength)
 			mov dl, byte ptr[gEncodeTable + eax] // get the corresponding byte from the encode table]
 			mov byte ptr[edi + ebx], dl // store the encrypted byte back to data (data[x] = gEncodeTable[data[x]])
 			pop eax
-
+			
 			// #E
 			push eax
 			xor eax, eax
 			xor edx, edx // clear edx
-			push ecx // save ecx (data length) on the stack (I need ecx)
 			movzx edx, byte ptr[edi + ebx] // get the current byte of data (data[x] into edx)
-			mov eax, edx // copy the value of edx into eax
+			push ecx // save ecx (data length) on the stack (I need ecx)
+			xor ecx, ecx // clear ecx
+			cmp ebx, 0 // check if this is the first byte of data
+			je first_byte // if this is the first byte, jump to first_byte
+			movzx eax, byte ptr[edi + ebx - 1] // get the previous byte of data (data[x-1] into eax)
 			and eax, 0x03 // mask eax with 0000 0011 clears first 6 bits of both nibbles
 			mov ecx, eax // move the value of eax into ecx (0,1,2, or 3) for the shift
+		first_byte :
 			ror dl, cl // rotate right the value of dl by the value in cl
 			mov byte ptr[edi + ebx], dl // store the encrypted byte back to data 
 			pop ecx // restore ecx (data length) from the stack

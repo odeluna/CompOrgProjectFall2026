@@ -74,13 +74,15 @@ void decryptData_02(char* data, int sized)
 
 
 		mov ecx, sized // get the length of the data
-		xor ebx, ebx // initialize loop counter
+		xor ebx, ebx // clear ebx (this is our loop counter)
+		mov ebx, sized // get the length of the data
+		dec ebx // decrement ebx to get the last index of the data (sized - 1)
 
 		mov edi, data // get the address of the data
 
-		encrypt_loop :
-		cmp ebx, ecx // compare loop counter with data length
-			jge DONE // if loop counter >= data length, jump to done (x < datalength)
+		decrypt_loop :
+		cmp ebx, 0 // compare loop counter with 0
+			jl DONE // if loop counter >= data length, jump to done (x < datalength)
 
 			
 			// end of Milestone 1
@@ -89,13 +91,19 @@ void decryptData_02(char* data, int sized)
 
 			// #E
 			push eax
-			xor eax,eax 
+			xor eax, eax
 			xor edx, edx // clear edx
-			push ecx // save ecx (data length) on the stack (I need ecx)
 			movzx edx, byte ptr[edi + ebx] // get the current byte of data (data[x] into edx)
-			mov eax, edx // copy the value of edx into eax
+			push ecx // save ecx (data length) on the stack (I need ecx)
+			xor ecx, ecx // clear ecx
+			mov edx, sized // get the length of the data
+			dec edx // decrement edi to get the last index of the data (sized - 1)
+			cmp ebx, edx // check if this is the first byte of data
+			je first_byte // if this is the first byte, jump to first_byte
+			movzx eax, byte ptr[edi + ebx - 1] // get the previous byte of data (data[x+1] into eax)
 			and eax, 0x03 // mask eax with 0000 0011 clears first 6 bits of both nibbles
 			mov ecx, eax // move the value of eax into ecx (0,1,2, or 3) for the shift
+		first_byte :
 			rol dl, cl // rotate left the value of dl by the value in cl
 			mov byte ptr[edi + ebx], dl // store the encrypted byte back to data 
 			pop ecx // restore ecx (data length) from the stack
@@ -184,9 +192,9 @@ void decryptData_02(char* data, int sized)
 
 
 
-			inc ebx // Milestone 1 (x++)
+			dec ebx // Milestone 1 (x--)
 
-			jmp encrypt_loop // Milestone 1
+			jmp decrypt_loop // Milestone 1
 
 			DONE :
 	}
