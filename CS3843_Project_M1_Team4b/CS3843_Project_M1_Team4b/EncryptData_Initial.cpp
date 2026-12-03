@@ -380,7 +380,7 @@ int encryptData_03(char* data, int datalength)
 		pop ecx
 		inc ecx
 		jmp ROUNDS
-		FINAL_DONE:
+	FINAL_DONE:
 	}
 
 	return 0;
